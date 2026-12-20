@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medical English for Dentistry — Карточки Quizlet</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at top left, #eff6ff 0%, #f8fafc 45%, #f0fdfa 100%);
+      min-height: 100vh;
+    }
+    .perspective-1200 {
+      perspective: 1200px;
+    }
+    .preserve-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .card-transition {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .toast-enter {
+      animation: toastIn 0.25s ease-out forwards;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-teal-600 selection:text-white">
+  <div id="app" class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-600 to-sky-700 text-white flex items-center justify-center shadow-lg shadow-teal-600/20 shrink-0">
+          <!-- Tooth Icon -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-3.5 0-6 2.2-6 5.5 0 2.1.7 3.8 1.2 5.4.7 2.2 1.1 4.6 1.6 6.5.2.8 1.4.8 1.7 0l.7-2.6c.2-.8 1.4-.8 1.6 0l.7 2.6c.3.8 1.5.8 1.7 0 .5-1.9.9-4.3 1.6-6.5.5-1.6 1.2-3.3 1.2-5.4C18 5.2 15.5 3 12 3z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+            Medical English for Dentistry
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Интерактивные карточки Quizlet • EN / RU / TR
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="openModalBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 hover:border-slate-300 transition shadow-sm cursor-pointer"
+        >
+          Импорт / Экспорт
+        </button>
+        <button
+          id="resetProgressBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-white border border-rose-200 text-rose-600 text-sm font-semibold hover:bg-rose-50 transition shadow-sm cursor-pointer"
+        >
+          Сброс прогресса
+        </button>
+      </div>
+    </header>
+
+    <!-- Progress & Stats Bar -->
+    <section class="bg-white/90 backdrop-blur rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm mb-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+          <button
+            id="openKnownListBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200/80 hover:bg-emerald-100 hover:border-emerald-300 transition shadow-sm cursor-pointer flex items-center gap-1.5"
+            title="Посмотреть выученные слова текущей колоды"
+          >
+            <span>Выучено: <strong id="knownCount">0</strong></span>
+            <svg class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button
+            id="openReviewListBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 font-semibold border border-amber-200/80 hover:bg-amber-100 hover:border-amber-300 transition shadow-sm cursor-pointer flex items-center gap-1.5"
+            title="Посмотреть слова на повтор текущей колоды"
+          >
+            <span>На повтор: <strong id="reviewCount">0</strong></span>
+            <svg class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <span class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 font-semibold">
+            Всего в колоде: <strong id="deckTotalCount">0</strong>
+          </span>
+        </div>
+        <div class="text-sm font-bold text-teal-700" id="progressPercent">0% освоено</div>
+      </div>
+      <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </section>
+
+    <!-- Mode Switcher & TR Toggle -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+      <div class="inline-flex p-1 rounded-2xl bg-slate-200/70 self-start">
+        <button id="modeCardsBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer bg-white text-teal-700 shadow-sm">
+          Карточки
+        </button>
+        <button id="modeQuizBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer text-slate-600 hover:text-slate-900">
+          Тест (4 варианта)
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="trToggleBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition shadow-sm cursor-pointer">
+          Оборот: <span id="trModeLabel" class="text-teal-700 font-bold">EN → RU + TR</span>
+        </button>
+        <button id="quizTypeBtn" type="button" class="hidden px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition shadow-sm cursor-pointer">
+          Тип теста: <span id="quizTypeLabel" class="text-sky-700 font-bold">EN → RU / TR</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Deck Tabs & Search -->
+    <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-6">
+      <div id="deckTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="Колоды терминов"></div>
+      <div class="relative w-full lg:w-72 shrink-0">
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Поиск по EN, RU, TR или def..."
+          class="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 shadow-sm"
+        />
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- Main 2-column layout: Stage (left) + Add Word Form (right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-8">
+        <!-- All Learned Celebration State -->
+        <div id="allLearnedState" class="hidden bg-white rounded-3xl border border-emerald-200 p-8 sm:p-10 text-center shadow-lg shadow-emerald-900/5 mb-6">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl font-extrabold">
+            ✓
+          </div>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">
+            Поздравляем! Вы выучили все слова в этой колоде
+          </h3>
+          <p class="text-sm text-slate-500 mb-6">
+            Выученные карточки скрыты, чтобы они не повторялись. Вы всегда можете открыть их список или сбросить прогресс этой колоды.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="celebrationViewKnownBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition shadow-sm cursor-pointer">
+              Посмотреть выученные
+            </button>
+            <button id="celebrationResetDeckBtn" type="button" class="px-5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-50 transition shadow-sm cursor-pointer">
+              Сбросить эту колоду и пройти заново
+            </button>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden bg-white rounded-3xl border border-slate-200 p-10 text-center shadow-sm mb-6">
+          <p class="text-lg font-bold text-slate-700 mb-1">Карточки не найдены</p>
+          <p class="text-sm text-slate-500 mb-4">Попробуйте изменить поисковый запрос, отключить фильтр «На повтор» или переключить колоду.</p>
+          <button id="clearSearchBtn" type="button" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition cursor-pointer">
+            Сбросить фильтры
+          </button>
+        </div>
+
+        <!-- FLASHCARDS VIEW -->
+        <div id="cardsView">
+          <main id="cardStage" class="mb-6">
+            <div id="flashcardWrapper" class="perspective-1200 select-none">
+              <div
+                id="flashcard"
+                role="button"
+                tabindex="0"
+                aria-label="Перевернуть карточку"
+                class="relative w-full min-h-[360px] sm:min-h-[400px] preserve-3d card-transition cursor-pointer"
+              >
+                <!-- Front Face -->
+                <div class="backface-hidden absolute inset-0 bg-white rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-900/5 p-6 sm:p-10 flex flex-col justify-between">
+                  <div class="flex items-center justify-between gap-2">
+                    <span id="frontDeckBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-700 border border-teal-200/80"></span>
+                    <span id="frontStatusBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold"></span>
+                  </div>
+
+                  <div class="my-auto text-center py-6">
+                    <p class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-3">Термин (EN)</p>
+                    <h2 id="frontTerm" class="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight break-words"></h2>
+                    <p id="frontHint" class="mt-4 text-sm text-slate-500 font-medium"></p>
+                  </div>
+
+                  <div class="flex items-center justify-between text-xs text-slate-400 border-t border-slate-100 pt-4">
+                    <span id="cardCounter">1 / 120</span>
+                    <span>Клик или <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">Space</kbd></span>
+                  </div>
+                </div>
+
+                <!-- Back Face -->
+                <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-900 to-teal-950 text-white rounded-3xl border border-slate-800 shadow-xl p-6 sm:p-9 flex flex-col justify-between overflow-y-auto">
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <span id="backDeckBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-teal-500/20 text-teal-200 border border-teal-400/30"></span>
+                    <span id="backTermSmall" class="text-xs text-slate-400 font-medium truncate max-w-[55%]"></span>
+                  </div>
+
+                  <div class="space-y-4 my-auto">
+                    <div>
+                      <div class="text-[11px] uppercase tracking-wider text-teal-300 font-bold mb-1">Русский</div>
+                      <p id="backRu" class="text-xl sm:text-2xl font-bold text-white leading-snug"></p>
+                    </div>
+
+                    <div id="backTrBlock">
+                      <div class="text-[11px] uppercase tracking-wider text-amber-300 font-bold mb-1">Türkçe</div>
+                      <p id="backTr" class="text-lg sm:text-xl font-semibold text-amber-100 leading-snug"></p>
+                    </div>
+
+                    <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
+                      <div class="text-[11px] uppercase tracking-wider text-sky-300 font-bold mb-1">Definition (EN)</div>
+                      <p id="backDef" class="text-sm text-slate-200 leading-relaxed"></p>
+                    </div>
+
+                    <div id="exampleBlock" class="bg-teal-500/10 rounded-2xl p-3.5 border border-teal-400/20">
+                      <div class="text-[11px] uppercase tracking-wider text-teal-200 font-bold mb-1">Пример из материала</div>
+                      <p id="backExample" class="text-sm italic text-teal-50 leading-relaxed"></p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between text-xs text-slate-400 border-t border-white/10 pt-3 mt-4">
+                    <span>Обратная сторона</span>
+                    <span>Space — перевернуть</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </main>
+
+          <!-- Flashcard Controls -->
+          <section class="flex flex-col gap-3">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              <button id="prevBtn" type="button" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition shadow-sm cursor-pointer">
+                ← Назад
+              </button>
+              <button id="needsReviewBtn" type="button" class="px-4 py-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 font-bold text-sm hover:bg-amber-100 transition shadow-sm cursor-pointer">
+                На повтор
+              </button>
+              <button id="flipBtn" type="button" class="col-span-2 sm:col-span-1 px-4 py-3 rounded-2xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition shadow-sm cursor-pointer">
+                Перевернуть
+              </button>
+              <button id="knowBtn" type="button" class="px-4 py-3 rounded-2xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition shadow-sm cursor-pointer">
+                Знаю ✓
+              </button>
+              <button id="nextBtn" type="button" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition shadow-sm cursor-pointer">
+                Далее →
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="shuffleBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50 transition cursor-pointer">
+                  Перемешать
+                </button>
+                <button id="filterReviewBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50 transition cursor-pointer">
+                  Только «На повтор»: <span id="filterReviewState" class="font-bold">выкл</span>
+                </button>
+                <button id="toggleShowLearnedBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50 transition cursor-pointer">
+                  Показывать выученные в колоде: <span id="showLearnedState" class="font-bold">выкл</span>
+                </button>
+              </div>
+              <div class="hidden sm:block">
+                <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-200">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-200">→</kbd> навигация, <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-200">Space</kbd> переворот
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- QUIZ VIEW -->
+        <div id="quizView" class="hidden">
+          <div id="quizCard" class="bg-white rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-900/5 p-6 sm:p-9 mb-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <span id="quizDeckBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-700 border border-teal-200/80"></span>
+              <div class="flex items-center gap-2 text-xs font-bold">
+                <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                  Серия: <span id="quizStreak">0</span>
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Счёт: <span id="quizScore">0</span> / <span id="quizAnswered">0</span>
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                  <span id="quizProgress">1 / 10</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="text-center py-4 sm:py-6 border-b border-slate-100 mb-6">
+              <p class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-2">Выберите правильный вариант</p>
+              <h2 id="quizPrompt" class="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight break-words"></h2>
+              <p id="quizHint" class="mt-2.5 text-sm text-slate-500 font-medium"></p>
+            </div>
+
+            <div id="quizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+            <div id="quizFeedback" class="hidden mt-5 rounded-2xl p-4 border text-sm"></div>
+
+            <div class="flex items-center justify-between gap-3 mt-6 pt-4 border-t border-slate-100">
+              <span class="text-xs text-slate-400 hidden sm:inline">Клавиши <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">1</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">4</kbd> ответ, <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">Space</kbd> далее</span>
+              <button
+                id="quizNextBtn"
+                type="button"
+                class="ml-auto px-5 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-bold hover:bg-teal-700 transition shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                disabled
+              >
+                Следующий вопрос →
+              </button>
+            </div>
+          </div>
+
+          <!-- Quiz Result Summary -->
+          <div id="quizSummary" class="hidden bg-white rounded-3xl border border-slate-200 shadow-xl p-8 sm:p-10 text-center">
+            <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-extrabold">✓</div>
+            <h3 class="text-2xl font-extrabold text-slate-900 mb-2">Тест завершён!</h3>
+            <p id="quizSummaryText" class="text-slate-600 text-sm sm:text-base mb-6"></p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              <button id="quizRestartBtn" type="button" class="px-5 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-bold hover:bg-teal-700 transition cursor-pointer">
+                Пройти снова
+              </button>
+              <button id="quizToCardsBtn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold hover:bg-slate-200 transition cursor-pointer">
+                Вернуться к карточкам
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDEBAR: Add New Word Form -->
+      <aside class="lg:col-span-4">
+        <div class="bg-white/95 backdrop-blur rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-lg shadow-slate-900/5 lg:sticky lg:top-6">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center font-extrabold text-lg border border-teal-200/70">+</div>
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900 leading-tight">Добавить слово</h2>
+              <p class="text-xs text-slate-500">Сохраняется в localStorage</p>
+            </div>
+          </div>
+
+          <form id="addWordForm" class="space-y-3">
+            <div>
+              <label for="newTermEn" class="block text-xs font-semibold text-slate-600 mb-1">Термин (EN) <span class="text-rose-500">*</span></label>
+              <input
+                id="newTermEn"
+                type="text"
+                required
+                placeholder="например: gingivitis"
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500"
+              />
+            </div>
+
+            <div>
+              <label for="newTermRu" class="block text-xs font-semibold text-slate-600 mb-1">Перевод (RU) <span class="text-rose-500">*</span></label>
+              <input
+                id="newTermRu"
+                type="text"
+                required
+                placeholder="например: гингивит"
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500"
+              />
+            </div>
+
+            <div>
+              <label for="newTermTr" class="block text-xs font-semibold text-slate-600 mb-1">Перевод (TR) <span class="text-slate-400 font-normal">(необяз.)</span></label>
+              <input
+                id="newTermTr"
+                type="text"
+                placeholder="например: diş eti iltihabı"
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500"
+              />
+            </div>
+
+            <div>
+              <label for="newTermDeck" class="block text-xs font-semibold text-slate-600 mb-1">Колода</label>
+              <select
+                id="newTermDeck"
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500"
+              >
+                <option value="cambra">CAMBRA</option>
+                <option value="infection">Infection Control</option>
+                <option value="linking">Linking Words</option>
+                <option value="case">Case Report</option>
+                <option value="research">Research</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="newTermDef" class="block text-xs font-semibold text-slate-600 mb-1">Подсказка / Определение (EN) <span class="text-slate-400 font-normal">(необяз.)</span></label>
+              <textarea
+                id="newTermDef"
+                rows="2"
+                placeholder="Inflammation of the gums..."
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 resize-none"
+              ></textarea>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-teal-600 text-white text-sm font-bold hover:bg-teal-700 transition shadow-sm cursor-pointer"
+            >
+              Добавить карточку
+            </button>
+          </form>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Word List Modal (Known / Review) -->
+  <div id="listModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <div>
+          <h3 id="listModalTitle" class="text-lg font-extrabold text-slate-900"></h3>
+          <p id="listModalSubtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button id="closeListModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div id="listModalBody" class="p-4 sm:p-6 overflow-y-auto space-y-2.5 flex-1"></div>
+
+      <div id="listModalFooter" class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+        <button id="studyOnlyReviewBtn" type="button" class="hidden px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-bold hover:bg-amber-600 transition cursor-pointer">
+          Учить только эти слова
+        </button>
+        <button id="closeListModalFooterBtn" type="button" class="ml-auto px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-100 transition cursor-pointer">
+          Закрыть
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import / Export Modal -->
+  <div id="ioModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 max-w-2xl w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-slate-900">Quizlet Импорт / Экспорт (TSV)</h3>
+        <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-3">
+        Формат строк: <code class="bg-slate-100 px-1.5 py-0.5 rounded">Term (EN) &lt;TAB&gt; RU | TR | Definition</code>. Экспортируются карточки текущей колоды. Импортированные карточки сохраняются в <code class="bg-slate-100 px-1 py-0.5 rounded">localStorage</code>.
+      </p>
+      <textarea
+        id="ioTextarea"
+        rows="10"
+        class="w-full rounded-2xl border border-slate-200 p-3 text-xs font-mono text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500"
+      ></textarea>
+      <div id="ioFeedback" class="text-xs font-semibold text-teal-700 mt-2 min-h-[1.25rem]"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
+        <button id="clearCustomBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-semibold hover:bg-rose-100 transition cursor-pointer">
+          Удалить импортированные (<span id="customCount">0</span>)
+        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="copyExportBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200 transition cursor-pointer">
+            Копировать TSV
+          </button>
+          <button id="importTsvBtn" type="button" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition cursor-pointer">
+            Импортировать в колоду
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-sm font-semibold shadow-xl toast-enter"></div>
+
+  <script>
+    // Deck definitions
+    const DECKS = [
+      { id: 'all', name: 'Все колоды', short: 'Все' },
+      { id: 'cambra', name: 'CAMBRA', short: 'CAMBRA' },
+      { id: 'infection', name: 'Infection Control', short: 'Инфекции' },
+      { id: 'linking', name: 'Linking Words', short: 'Связки' },
+      { id: 'case', name: 'Case Report', short: 'Case Report' },
+      { id: 'research', name: 'Research', short: 'Research' }
+    ];
+
+    // 120 vocabulary cards (22 + 22 + 26 + 24 + 26)
+    const INITIAL_CARDS = [
+      // CAMBRA (22)
+      { id: 'c1', deck: 'cambra', term: 'caries balance', hint: 'Баланс • Столбцы 1–3', ru: 'баланс факторов риска и защиты от кариеса', tr: 'çürük dengesi', def: 'The balance between factors that cause and prevent caries.', example: 'Whether caries starts and progresses depends on the balance between risk factors and protective factors.' },
+      { id: 'c2', deck: 'cambra', term: 'protective factor', hint: 'Столбец 1 (−1)', ru: 'защитный фактор', tr: 'koruyucu faktör', def: 'Something that makes caries less likely.', example: 'Each yes in Column 1 (protective factors) scores -1.' },
+      { id: 'c3', deck: 'cambra', term: 'risk factor', hint: 'Столбец 2 (+2)', ru: 'фактор риска', tr: 'risk faktörü', def: 'Something that makes caries more likely.', example: 'A patient without disease indicators can still be at high risk if risk factors outweigh protective factors.' },
+      { id: 'c4', deck: 'cambra', term: 'disease indicator', hint: 'Столбец 3 (+3)', ru: 'показатель заболевания (активный процесс)', tr: 'hastalık göstergesi', def: 'A sign that the disease is active now.', example: 'One or more disease indicators most likely means at least high risk.' },
+      { id: 'c5', deck: 'cambra', term: 'fluoridated water', hint: 'Профилактика • −1', ru: 'фторированная вода', tr: 'florürlü su', def: 'Drinking water with added fluoride.', example: 'Is the tap water in your area fluoridated?' },
+      { id: 'c6', deck: 'cambra', term: 'F toothpaste', hint: 'Профилактика • −1', ru: 'фторсодержащая зубная паста', tr: 'florürlü diş macunu', def: 'Fluoride toothpaste.', example: 'Daily use of fluoride toothpaste is the main reason why caries has decreased around the world.' },
+      { id: 'c7', deck: 'cambra', term: 'ppm', hint: 'Концентрация', ru: 'частей на миллион (единица концентрации)', tr: 'ppm (milyonda bir birim)', def: 'Parts per million: a unit of concentration.', example: '5000 ppm F toothpaste is listed in Column 1.' },
+      { id: 'c8', deck: 'cambra', term: 'fluoride varnish', hint: 'Профилактика • −1', ru: 'фторидный лак', tr: 'florür vernik', def: 'Fluoride painted on the teeth by the dentist.', example: 'Have you ever had fluoride varnish or used a mouthrinse?' },
+      { id: 'c9', deck: 'cambra', term: 'mouthrinse', hint: 'Профилактика', ru: 'ополаскиватель для рта', tr: 'gargara', def: 'A liquid for rinsing the mouth.', example: '0.05% sodium fluoride mouthrinse daily.' },
+      { id: 'c10', deck: 'cambra', term: 'chlorhexidine', hint: 'Антисептик', ru: 'хлоргексидин', tr: 'klorheksidin', def: 'An antibacterial substance in some mouthrinses.', example: '0.12% chlorhexidine gluconate mouthrinse daily 7 days monthly.' },
+      { id: 'c11', deck: 'cambra', term: 'salivary function / flow rate', hint: 'Слюноотделение', ru: 'функция слюноотделения / скорость слюнотока', tr: 'tükürük fonksiyonu / akış hızı', def: 'How well and how much saliva is produced.', example: 'Reduced salivary function (measured low flow rate).' },
+      { id: 'c12', deck: 'cambra', term: 'hyposalivation', hint: 'Extreme risk', ru: 'гипосаливация (недостаток слюны)', tr: 'hipotükürük (tükürük azlığı)', def: 'Too little saliva.', example: 'High risk + hyposalivation can indicate extreme risk.' },
+      { id: 'c13', deck: 'cambra', term: 'hyposalivatory medication', hint: 'Столбец 2 (+2)', ru: 'лекарство, снижающее слюноотделение', tr: 'tükürüğü azaltan ilaç', def: 'A medicine that reduces saliva.', example: 'Do you take any hyposalivatory medications?' },
+      { id: 'c14', deck: 'cambra', term: 'recreational drug use', hint: 'Столбец 2 (+2)', ru: 'употребление психоактивных веществ', tr: 'keyif verici madde kullanımı', def: 'Using illegal drugs for pleasure.', example: 'Biological or environmental risk factors — question items.' },
+      { id: 'c15', deck: 'cambra', term: 'snacking', hint: '>3 раз в день', ru: 'перекусы между приёмами пищи', tr: 'ara öğün, atıştırma', def: 'Eating small amounts between meals.', example: 'If you stop snacking between lectures, your score will go down.' },
+      { id: 'c16', deck: 'cambra', term: 'heavy plaque', hint: 'Клинический осмотр', ru: 'выраженный / обильный налёт', tr: 'yoğun plak', def: 'A lot of plaque on the teeth.', example: 'Heavy plaque on the lower molars.' },
+      { id: 'c17', deck: 'cambra', term: 'pits and fissures', hint: 'Анатомия окклюзии', ru: 'ямки и фиссуры', tr: 'çukur ve fissürler', def: 'Small holes and grooves on the chewing surface.', example: 'Deep pits and fissures on the molars.' },
+      { id: 'c18', deck: 'cambra', term: 'exposed tooth roots', hint: 'Столбец 2 (+2)', ru: 'оголённые корни зубов', tr: 'açığa çıkmış kökler', def: 'Roots not covered by gum.', example: 'No exposed roots noted in clinical examination.' },
+      { id: 'c19', deck: 'cambra', term: 'white spot lesion', hint: 'Ранний кариес', ru: 'меловое пятно (ранний кариес эмали)', tr: 'beyaz nokta lezyonu', def: 'A chalky white area: early enamel caries.', example: 'New white spot lesions on smooth surfaces.' },
+      { id: 'c20', deck: 'cambra', term: 'non-cavitated lesion', hint: 'Столбец 3 (+3)', ru: 'поражение без полости', tr: 'kavitasyonsuz lezyon', def: 'An early lesion without a hole.', example: 'New non-cavitated lesion(s) in enamel (radiographically).' },
+      { id: 'c21', deck: 'cambra', term: 'radiographically', hint: 'Рентген', ru: 'рентгенологически (на снимке)', tr: 'radyografik olarak', def: 'Seen on an X-ray.', example: 'New cavities or lesion(s) into dentin (radiographically).' },
+      { id: 'c22', deck: 'cambra', term: 'patient of record', hint: 'Анамнез', ru: 'постоянный / зарегистрированный пациент', tr: 'kayıtlı hasta', def: 'A patient who already attends the clinic.', example: 'Existing restorations in the last year (patient of record).' },
+
+      // Infection Control (22)
+      { id: 'i1', deck: 'infection', term: 'infection control', hint: 'Профилактика', ru: 'инфекционный контроль', tr: 'enfeksiyon kontrolü', def: 'Measures that stop infections from spreading.', example: 'Treat all patients as an infection risk.' },
+      { id: 'i2', deck: 'infection', term: 'transmit / transmission', hint: 'Пути передачи', ru: 'передавать / передача', tr: 'bulaştırmak / bulaş', def: 'To pass a disease to another person.', example: 'Most respiratory diseases are transmitted by aerosol.' },
+      { id: 'i3', deck: 'infection', term: 'cross-infection', hint: 'Клиника', ru: 'перекрёстная инфекция', tr: 'çapraz enfeksiyon', def: 'Infection passed between patients and staff.', example: 'Work bare below the elbow to reduce cross-infection.' },
+      { id: 'i4', deck: 'infection', term: 'microorganism', hint: 'Микробиология', ru: 'микроорганизм', tr: 'mikroorganizma', def: 'A very small living thing, e.g. a bacterium or virus.', example: 'Gloves, masks and eye protection prevent transmission of microorganisms.' },
+      { id: 'i5', deck: 'infection', term: 'aerosol', hint: '> 60 см', ru: 'аэрозоль', tr: 'aerosol', def: 'Very small drops in the air.', example: 'The aerosol from the air rotor reaches more than 60 cm from the mouth.' },
+      { id: 'i6', deck: 'infection', term: 'exudate', hint: 'Жидкости', ru: 'экссудат', tr: 'eksüda', def: 'Fluid that comes out of tissue, e.g. in inflammation.', example: 'Diseases can be transmitted through contact with saliva, tissue exudate and blood.' },
+      { id: 'i7', deck: 'infection', term: 'barrier', hint: 'Защита', ru: 'барьер', tr: 'bariyer', def: 'Something that stops contact.', example: 'Suitable barriers must be in place.' },
+      { id: 'i8', deck: 'infection', term: 'PPE', hint: 'СИЗ', ru: 'средства индивидуальной защиты (СИЗ)', tr: 'kişisel koruyucu ekipman (KKE)', def: 'Personal protective equipment.', example: 'Gloves and masks should not be reused.' },
+      { id: 'i9', deck: 'infection', term: 'immunization / vaccination', hint: 'Мера 1', ru: 'иммунизация / вакцинация', tr: 'bağışıklama / aşılama', def: 'Making a person immune with a vaccine.', example: 'Evidence of vaccination against hepatitis B, tuberculosis and rubella.' },
+      { id: 'i10', deck: 'infection', term: 'vaccination status', hint: 'Документы', ru: 'прививочный статус', tr: 'aşı durumu', def: 'Which vaccines a person has had.', example: 'Students have to show their vaccination status.' },
+      { id: 'i11', deck: 'infection', term: 'handpiece', hint: 'Инструмент', ru: 'наконечник (турбинный / угловой)', tr: 'başlık (anguldurva / turbin)', def: 'The hand-held tool that holds a bur.', example: 'The air rotor handpiece produces a large aerosol cloud.' },
+      { id: 'i12', deck: 'infection', term: 'zone / zoning', hint: 'Clean / Dirty', ru: 'зона / зонирование', tr: 'bölge / bölgelendirme', def: 'An area / dividing a space into areas.', example: 'Designate a dirty zone in your surgery.' },
+      { id: 'i13', deck: 'infection', term: 'high-volume aspiration', hint: 'Аспирация', ru: 'высокообъёмная аспирация', tr: 'yüksek hacimli aspirasyon', def: 'A strong suction device.', example: 'You can reduce aerosol transmission with high-volume aspiration.' },
+      { id: 'i14', deck: 'infection', term: 'sharps container', hint: 'Безопасность', ru: 'контейнер для острых отходов', tr: 'kesici-delici alet kutusu', def: 'A box for used needles and blades.', example: 'Sharps containers help to avoid needlestick injuries.' },
+      { id: 'i15', deck: 'infection', term: 'needlestick injury', hint: 'Травма', ru: 'укол использованной иглой', tr: 'iğne batması yaralanması', def: 'An injury caused by a used needle.', example: 'All accidents should be recorded.' },
+      { id: 'i16', deck: 'infection', term: 'single-use', hint: 'Расходники', ru: 'одноразовый', tr: 'tek kullanımlık', def: 'Used once and then thrown away.', example: 'Single-use items help to break the chain of infection.' },
+      { id: 'i17', deck: 'infection', term: 'hand hygiene', hint: '5 моментов ВОЗ', ru: 'гигиена рук', tr: 'el hijyeni', def: 'Cleaning the hands.', example: 'You should clean your hands at five moments.' },
+      { id: 'i18', deck: 'infection', term: 'aseptic', hint: 'Стерильность', ru: 'асептический', tr: 'aseptik', def: 'Free from infection.', example: 'Clean hands before an aseptic procedure.' },
+      { id: 'i19', deck: 'infection', term: 'disinfection', hint: 'Без спор', ru: 'дезинфекция', tr: 'dezenfeksiyon', def: 'Removing disease-causing organisms (not spores).', example: 'The surgery must be completely disinfected after each patient.' },
+      { id: 'i20', deck: 'infection', term: 'sterilization', hint: 'Включая споры', ru: 'стерилизация', tr: 'sterilizasyon', def: 'Killing or removing all organisms, incl. spores.', example: 'The instruments are sterilized in the autoclave.' },
+      { id: 'i21', deck: 'infection', term: 'spore', hint: 'Микробиология', ru: 'спора (устойчивая форма бактерий)', tr: 'spor', def: 'A very resistant form of some bacteria.', example: 'Sterilization kills all organisms, including spores.' },
+      { id: 'i22', deck: 'infection', term: 'autoclave', hint: 'Оборудование', ru: 'автоклав', tr: 'otoklav', def: 'A machine that sterilizes with steam under pressure.', example: 'Instruments that can be autoclaved are steam-sterilized.' },
+
+      // Linking Words (26)
+      { id: 'l1', deck: 'linking', term: 'and', hint: 'Addition', ru: 'и', tr: 've', def: 'Addition linking word.', example: 'Saliva brings minerals back, and fluoride makes the repair stronger.' },
+      { id: 'l2', deck: 'linking', term: 'also', hint: 'Addition', ru: 'также, тоже', tr: 'ayrıca, de/da', def: 'Addition linking word.', example: 'Smoking also increases the risk.' },
+      { id: 'l3', deck: 'linking', term: 'in addition (to)', hint: 'Addition (formal)', ru: 'в дополнение (к)', tr: 'buna ek olarak', def: 'Formal addition linking word.', example: 'In addition, saliva protects the teeth.' },
+      { id: 'l4', deck: 'linking', term: 'moreover / furthermore', hint: 'Addition (formal)', ru: 'более того / кроме того', tr: 'üstelik, dahası', def: 'Formal addition linking words.', example: 'Moreover, the patient had not brushed for a week.' },
+      { id: 'l5', deck: 'linking', term: 'as well as', hint: 'Addition', ru: 'а также, наряду с', tr: 'yanı sıra', def: 'Addition linking phrase.', example: 'Plaque, as well as sugar, plays a role.' },
+      { id: 'l6', deck: 'linking', term: 'but', hint: 'Contrast', ru: 'но, однако', tr: 'ama, fakat', def: 'Coordinating conjunction for contrast.', example: 'The tooth looked healthy, but the X-ray showed caries.' },
+      { id: 'l7', deck: 'linking', term: 'however', hint: 'Contrast (formal)', ru: 'однако, тем не менее', tr: 'ancak, bununla birlikte', def: 'Sentence connector for contrast.', example: 'However, caries can be prevented.' },
+      { id: 'l8', deck: 'linking', term: 'although / even though', hint: 'Contrast + clause', ru: 'хотя / несмотря на то что', tr: '-e rağmen, -dığı hâlde', def: 'Subordinating conjunction for contrast.', example: 'Although it looked healthy, the tooth had caries.' },
+      { id: 'l9', deck: 'linking', term: 'while / whereas', hint: 'Contrast / Time', ru: 'тогда как / в то время как', tr: 'oysa, -ken', def: 'Contrast between two things (or time).', example: 'Some teeth decay, while others stay healthy.' },
+      { id: 'l10', deck: 'linking', term: 'despite / in spite of', hint: 'Contrast + noun/-ing', ru: 'несмотря на', tr: '-e rağmen', def: 'Preposition followed by a noun or -ing.', example: 'Despite brushing daily, he had caries.' },
+      { id: 'l11', deck: 'linking', term: 'nevertheless', hint: 'Contrast (formal)', ru: 'тем не менее, всё же', tr: 'yine de', def: 'Formal sentence connector for contrast.', example: 'Nevertheless, knowledge alone is not enough.' },
+      { id: 'l12', deck: 'linking', term: 'in contrast', hint: 'Contrast', ru: 'напротив, в отличие от этого', tr: 'buna karşılık', def: 'Contrast connector.', example: 'In contrast, the second patient had no lesions.' },
+      { id: 'l13', deck: 'linking', term: 'because', hint: 'Cause + clause', ru: 'потому что', tr: 'çünkü, -dığı için', def: 'Subordinating conjunction of cause.', example: 'Because caries depends on habits, prevention is daily.' },
+      { id: 'l14', deck: 'linking', term: 'since / as', hint: 'Cause', ru: 'поскольку, так как', tr: '-dığı için, madem', def: 'Conjunctions expressing reason/cause.', example: 'Since the tooth was loose, a splint was applied.' },
+      { id: 'l15', deck: 'linking', term: 'because of / due to', hint: 'Cause + noun', ru: 'из-за, вследствие', tr: 'nedeniyle', def: 'Prepositions of cause followed by a noun.', example: 'The appointment was delayed due to pain.' },
+      { id: 'l16', deck: 'linking', term: 'so', hint: 'Result (informal)', ru: 'поэтому, так что', tr: 'bu yüzden', def: 'Coordinating conjunction of result.', example: 'Saliva protects teeth, so a dry mouth is a risk.' },
+      { id: 'l17', deck: 'linking', term: 'therefore', hint: 'Result (formal)', ru: 'следовательно, поэтому', tr: 'bu nedenle', def: 'Formal sentence connector of result.', example: 'Therefore, early decay can be reversed.' },
+      { id: 'l18', deck: 'linking', term: 'as a result / consequently', hint: 'Result', ru: 'в результате / следовательно', tr: 'sonuç olarak', def: 'Connectors expressing result.', example: 'As a result, the enamel becomes weaker.' },
+      { id: 'l19', deck: 'linking', term: 'for example / for instance', hint: 'Example', ru: 'например', tr: 'örneğin', def: 'Connectors introducing examples.', example: 'For example, sugary snacks feed bacteria.' },
+      { id: 'l20', deck: 'linking', term: 'such as', hint: 'Example + noun', ru: 'такие как', tr: 'gibi', def: 'Preposition introducing examples with nouns.', example: 'Foods such as sweets and soft drinks.' },
+      { id: 'l21', deck: 'linking', term: 'in fact', hint: 'Emphasis', ru: 'на самом деле, более того', tr: 'aslında, hatta', def: 'Adds emphasis or more detail.', example: 'In fact, it is the most common condition.' },
+      { id: 'l22', deck: 'linking', term: 'if / unless', hint: 'Condition', ru: 'если / если не', tr: 'eğer / -mezse', def: 'Conditional conjunctions.', example: 'If patients change habits, caries can be prevented.' },
+      { id: 'l23', deck: 'linking', term: 'when / while', hint: 'Time', ru: 'когда / пока', tr: '-dığında / -ken', def: 'Time conjunctions.', example: 'Caries begins when bacteria produce acid.' },
+      { id: 'l24', deck: 'linking', term: 'first / then / after that / finally', hint: 'Order', ru: 'сначала / затем / после этого / наконец', tr: 'önce / sonra / ardından / son olarak', def: 'Sequencing words for procedures.', example: 'First, wet your hands. Then apply soap.' },
+      { id: 'l25', deck: 'linking', term: 'in order to / so that', hint: 'Purpose', ru: 'чтобы, с целью', tr: 'için, ... amacıyla', def: 'Expressions of purpose.', example: 'Take a painkiller so that it starts to work.' },
+      { id: 'l26', deck: 'linking', term: 'in conclusion / overall', hint: 'Conclusion', ru: 'в заключение / в целом', tr: 'sonuç olarak, genel olarak', def: 'Connectors summarizing the main point.', example: 'In conclusion, caries is common but preventable.' },
+
+      // Case Report (24)
+      { id: 'r1', deck: 'case', term: 'traumatic dental injury (TDI)', hint: 'Травма', ru: 'травматическое повреждение зуба', tr: 'travmatik diş yaralanması', def: 'Damage to teeth or the mouth caused by an accident.', example: 'Traumatic dental injuries are common in children.' },
+      { id: 'r2', deck: 'case', term: 'avulsion / avulsed', hint: 'Травма', ru: 'полный вывих зуба / вывихнутый', tr: 'avülsiyon / avülse', def: 'A tooth knocked completely out of its socket.', example: 'In an avulsion, the tooth comes out of its socket completely.' },
+      { id: 'r3', deck: 'case', term: 'replantation (reimplantation)', hint: 'Лечение', ru: 'реплантация', tr: 'replantasyon', def: 'Putting an avulsed tooth back in its socket.', example: 'The tooth was replanted within 10 min.' },
+      { id: 'r4', deck: 'case', term: 'caregiver', hint: 'Анамнез', ru: 'опекун / ухаживающий', tr: 'bakım veren', def: 'A person who looks after a child, e.g. a parent.', example: 'Prompt parental reimplantation in an eight-year-old child.' },
+      { id: 'r5', deck: 'case', term: 'allied health professional', hint: 'Команда', ru: 'вспомогательный медицинский работник', tr: 'yardımcı sağlık profesyoneli', def: 'A health worker who is not a doctor or dentist.', example: 'Interprofessional care in dental trauma.' },
+      { id: 'r6', deck: 'case', term: 'immature tooth / open apex', hint: 'Эндодонтия', ru: 'несформированный зуб / открытый апекс', tr: 'olgunlaşmamış diş / açık apeks', def: 'A young tooth whose root end is not closed yet.', example: 'Open apex requires careful endodontic planning.' },
+      { id: 'r7', deck: 'case', term: 'Cvek stage', hint: 'Развитие корня', ru: 'стадия по Цвеку', tr: 'Cvek evresi', def: 'A scale for root development; stage 4 = long root, open apex.', example: 'Root development assessed by Cvek stage.' },
+      { id: 'r8', deck: 'case', term: 'mobility (grade 3)', hint: 'Осмотр', ru: 'подвижность (3-й степени)', tr: 'mobilite (3. derece)', def: 'How much a tooth moves; grade 3 = it moves a lot.', example: 'Initial clinical exam recorded tooth mobility.' },
+      { id: 'r9', deck: 'case', term: 'sulcular bleeding', hint: 'Осмотр', ru: 'кровоточивость из десневой борозды', tr: 'sulkus kanaması', def: 'Bleeding from the small gap between gum and tooth.', example: 'Documented during periodontal examination.' },
+      { id: 'r10', deck: 'case', term: 'uncomplicated crown fracture', hint: 'Травма', ru: 'неосложнённый перелом коронки', tr: 'komplike olmayan kron kırığı', def: 'A broken crown without pulp exposure.', example: 'Crown fracture without pulp exposure.' },
+      { id: 'r11', deck: 'case', term: 'periapical radiograph', hint: 'Рентген', ru: 'периапикальный снимок', tr: 'periapikal radyografi', def: 'An X-ray of the whole tooth and the area around the root end.', example: 'Radiographs were obtained.' },
+      { id: 'r12', deck: 'case', term: 'splint / splinting', hint: 'Фиксация', ru: 'шина / шинирование', tr: 'splint / splintleme', def: 'A device that fixes a loose tooth to its neighbors.', example: 'A flexible composite splint was applied for two weeks.' },
+      { id: 'r13', deck: 'case', term: 'irrigation', hint: 'Процедура', ru: 'ирригация / промывание', tr: 'irrigasyon, yıkama', def: 'Washing an area with liquid, e.g. saline.', example: 'Canal irrigation performed during treatment.' },
+      { id: 'r14', deck: 'case', term: 'follow-up', hint: 'Наблюдение', ru: 'контрольный осмотр / наблюдение', tr: 'takip', def: 'Later visits to check the result of treatment.', example: 'During the follow-ups at 12 and 24 months, the patient remained asymptomatic.' },
+      { id: 'r15', deck: 'case', term: 'asymptomatic', hint: 'Клиника', ru: 'бессимптомный', tr: 'asemptomatik', def: 'Without symptoms.', example: 'The patient remained asymptomatic.' },
+      { id: 'r16', deck: 'case', term: 'vitality test', hint: 'Диагностика', ru: 'тест жизнеспособности пульпы', tr: 'vitalite testi', def: 'A test that shows if the pulp is alive.', example: 'Performed at follow-up appointments.' },
+      { id: 'r17', deck: 'case', term: 'resorption', hint: 'Осложнение', ru: 'резорбция', tr: 'rezorpsiyon', def: 'Loss of tooth tissue, e.g. on the root surface.', example: 'Monitored for root resorption on radiographs.' },
+      { id: 'r18', deck: 'case', term: 'ankylosis', hint: 'Осложнение', ru: 'анкилоз', tr: 'ankiloz', def: 'The root becomes fused with the bone.', example: 'Potential late complication after replantation.' },
+      { id: 'r19', deck: 'case', term: 'apexification', hint: 'Эндодонтия', ru: 'апексификация', tr: 'apeksifikasyon', def: 'A treatment that closes an open root end with a barrier.', example: 'Apexification performed for the immature incisor.' },
+      { id: 'r20', deck: 'case', term: 'MTA', hint: 'Материал', ru: 'минеральный триоксид агрегат (MTA)', tr: 'MTA', def: 'Mineral trioxide aggregate: a cement used to seal the root end.', example: 'Apical plug placed with MTA.' },
+      { id: 'r21', deck: 'case', term: 'obturation', hint: 'Эндодонтия', ru: 'обтурация / пломбирование канала', tr: 'obtürasyon, kanal dolgusu', def: 'Filling and sealing the root canal.', example: 'Obturation was completed at the next appointment.' },
+      { id: 'r22', deck: 'case', term: 'gutta-percha', hint: 'Материал', ru: 'гуттаперча', tr: 'güta perka', def: 'A rubber-like material for filling root canals.', example: 'Used for root canal obturation.' },
+      { id: 'r23', deck: 'case', term: 'prognosis', hint: 'Исход', ru: 'прогноз', tr: 'prognoz', def: 'The expected result of a disease or treatment.', example: 'Five-year follow-up showed a favorable prognosis.' },
+      { id: 'r24', deck: 'case', term: 'informed consent', hint: 'Этика', ru: 'информированное согласие', tr: 'aydınlatılmış onam', def: 'Agreement given after receiving full information.', example: 'Written informed consent was obtained.' },
+
+      // Research (26)
+      { id: 's1', deck: 'research', term: 'questionnaire', hint: 'Методы', ru: 'анкета / опросник', tr: 'anket', def: 'A list of written questions used to collect information.', example: 'A questionnaire was distributed to all students.' },
+      { id: 's2', deck: 'research', term: 'respondent', hint: 'Участники', ru: 'респондент / участник опроса', tr: 'katılımcı, yanıtlayan', def: 'A person who answers a questionnaire.', example: 'Respondents completed the survey voluntarily.' },
+      { id: 's3', deck: 'research', term: 'response rate', hint: 'Статистика', ru: 'доля ответивших (отклик)', tr: 'yanıt oranı', def: 'The percentage of people who answered.', example: 'Check the response rate in the Abstract.' },
+      { id: 's4', deck: 'research', term: 'anonymous', hint: 'Этика', ru: 'анонимный', tr: 'anonim', def: 'Without the person’s name.', example: 'Data collection was anonymous.' },
+      { id: 's5', deck: 'research', term: 'voluntary', hint: 'Этика', ru: 'добровольный', tr: 'gönüllü', def: 'Done by free choice, not required.', example: 'Participation was voluntary.' },
+      { id: 's6', deck: 'research', term: 'cross-sectional study', hint: 'Дизайн', ru: 'поперечное / одномоментное исследование', tr: 'kesitsel çalışma', def: 'A study that collects data at one point in time.', example: 'A cross-sectional study of college students.' },
+      { id: 's7', deck: 'research', term: 'variable', hint: 'Статистика', ru: 'переменная', tr: 'değişken', def: 'A characteristic that can differ, e.g. age.', example: 'Associations between variables were tested.' },
+      { id: 's8', deck: 'research', term: 'background factors', hint: 'Демография', ru: 'исходные / демографические факторы', tr: 'demografik özellikler', def: 'Information about the participants, e.g. age, nationality.', example: 'The mean values were compared against the background factors.' },
+      { id: 's9', deck: 'research', term: 'summary variable / score', hint: 'Статистика', ru: 'суммарный показатель / балл', tr: 'toplam puan', def: 'One number made by adding several answers.', example: 'Knowledge score calculated from 13 items.' },
+      { id: 's10', deck: 'research', term: 'mean (SD)', hint: 'Статистика', ru: 'среднее (стандартное отклонение)', tr: 'ortalama (standart sapma)', def: 'Average (standard deviation: how spread out the values are).', example: 'Reported in Results tables.' },
+      { id: 's11', deck: 'research', term: 'p-value', hint: 'Статистика', ru: 'p-значение', tr: 'p değeri', def: 'A number that shows if a difference could be due to chance.', example: 'Check p-values and stars in Table 1.' },
+      { id: 's12', deck: 'research', term: 'statistically significant', hint: 'p < 0.05', ru: 'статистически значимый', tr: 'istatistiksel olarak anlamlı', def: 'Unlikely to be due to chance (usually p < 0.05).', example: 'Statistically significant associations were noted.' },
+      { id: 's13', deck: 'research', term: 'ns', hint: 'Статистика', ru: 'незначимый (not significant)', tr: 'anlamlı değil', def: 'Not significant.', example: 'Marked as ns in statistical tables.' },
+      { id: 's14', deck: 'research', term: 'ANOVA', hint: 'Тест', ru: 'дисперсионный анализ', tr: 'varyans analizi', def: 'Analysis of variance: a test that compares group means.', example: 'Used to compare means across groups.' },
+      { id: 's15', deck: 'research', term: 'association', hint: 'Связь', ru: 'связь / ассоциация', tr: 'ilişki', def: 'A relationship between two variables.', example: 'Studies have shown an association between knowledge and oral health.' },
+      { id: 's16', deck: 'research', term: 'prevalence', hint: 'Эпидемиология', ru: 'распространённость', tr: 'yaygınlık, prevalans', def: 'How common a condition is in a population.', example: 'Prevalence of untreated caries.' },
+      { id: 's17', deck: 'research', term: 'prerequisite', hint: 'Условие', ru: 'предпосылка / обязательное условие', tr: 'ön koşul', def: 'Something needed before something else.', example: 'Knowledge is often viewed as a prerequisite.' },
+      { id: 's18', deck: 'research', term: 'auxiliary personnel', hint: 'Кадры', ru: 'вспомогательный персонал', tr: 'yardımcı sağlık personeli', def: 'Health workers who assist professionals.', example: 'Role of auxiliary personnel in prevention.' },
+      { id: 's19', deck: 'research', term: 'health promotion', hint: 'Профилактика', ru: 'укрепление здоровья', tr: 'sağlığın geliştirilmesi', def: 'Activities that help people improve their health.', example: 'Oral health promotion programs.' },
+      { id: 's20', deck: 'research', term: 'role model', hint: 'Обсуждение', ru: 'ролевая модель / пример', tr: 'rol model', def: 'A person whom others copy.', example: 'Health sciences students as role models.' },
+      { id: 's21', deck: 'research', term: 'recommendation', hint: 'Выводы', ru: 'рекомендация', tr: 'öneri', def: 'Official advice about what people should do.', example: 'Recommendations on fluoride toothpaste amount.' },
+      { id: 's22', deck: 'research', term: 'etiology', hint: 'Патология', ru: 'этиология (причина болезни)', tr: 'etiyoloji', def: 'The cause of a disease.', example: 'Multifactorial etiology of dental caries.' },
+      { id: 's23', deck: 'research', term: 'transmit', hint: 'Глагол', ru: 'передавать / распространять', tr: 'bulaştırmak, aktarmak', def: 'To pass something to another person.', example: 'Knowledge questions included transmission beliefs.' },
+      { id: 's24', deck: 'research', term: 'self-care', hint: 'Поведение', ru: 'самопомощь / уход за собой', tr: 'öz bakım', def: 'What people do to look after their own health.', example: 'Daily toothbrushing as self-care.' },
+      { id: 's25', deck: 'research', term: 'segregated', hint: 'Методы', ru: 'разделённый (например, по полу)', tr: 'ayrılmış', def: 'Separated, e.g. by sex.', example: 'Segregated colleges in the study setting.' },
+      { id: 's26', deck: 'research', term: 'limitation', hint: 'Критика', ru: 'ограничение исследования', tr: 'kısıtlılık', def: 'A weakness of a study that may affect its results.', example: 'Discuss the authors’ limitation and three more.' }
+    ];
+
+    const STORAGE_KEY = 'dental_quizlet_progress_v2';
+
+    const state = {
+      customCards: [],
+      cards: [...INITIAL_CARDS],
+      activeDeck: 'all',
+      mode: 'cards', // 'cards' | 'quiz'
+      showTr: true,
+      quizType: 'ru_tr', // 'ru_tr' | 'def'
+      search: '',
+      onlyReview: false,
+      showLearnedInDeck: false,
+      activeListModal: null, // 'known' | 'review' | null
+      order: [],
+      index: 0,
+      flipped: false,
+      mastery: {}, // id -> 'known' | 'review'
+      quiz: {
+        pool: [],
+        index: 0,
+        score: 0,
+        streak: 0,
+        answered: 0,
+        locked: false,
+        options: [],
+        correctId: null
+      }
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2400);
+    }
+
+    function syncCards() {
+      state.cards = [...INITIAL_CARDS, ...state.customCards];
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.mastery === 'object') {
+            state.mastery = parsed.mastery;
+          }
+          if (parsed && Array.isArray(parsed.customCards)) {
+            state.customCards = parsed.customCards;
+          }
+        }
+      } catch (err) {
+        console.warn('Failed to load progress:', err);
+      }
+      syncCards();
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            mastery: state.mastery,
+            customCards: state.customCards
+          })
+        );
+      } catch (err) {
+        console.warn('Failed to save progress:', err);
+      }
+    }
+
+    function getFilteredCards() {
+      const q = state.search.trim().toLowerCase();
+      return state.cards.filter((card) => {
+        const deckOk = state.activeDeck === 'all' || card.deck === state.activeDeck;
+        const status = state.mastery[card.id];
+        const reviewOk = !state.onlyReview || status === 'review';
+        const learnedOk = state.mode !== 'cards' || state.showLearnedInDeck || state.onlyReview || status !== 'known';
+        const searchOk =
+          !q ||
+          card.term.toLowerCase().includes(q) ||
+          card.ru.toLowerCase().includes(q) ||
+          card.tr.toLowerCase().includes(q) ||
+          card.def.toLowerCase().includes(q);
+        return deckOk && reviewOk && learnedOk && searchOk;
+      });
+    }
+
+    function isDeckCompletelyLearned() {
+      const deckCards =
+        state.activeDeck === 'all'
+          ? state.cards
+          : state.cards.filter((c) => c.deck === state.activeDeck);
+      return deckCards.length > 0 && deckCards.every((c) => state.mastery[c.id] === 'known');
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function rebuildOrder(shuffle = false) {
+      const filtered = getFilteredCards();
+      state.order = shuffle ? shuffleArray(filtered.map((c) => c.id)) : filtered.map((c) => c.id);
+      state.index = 0;
+      state.flipped = false;
+      if (state.mode === 'quiz') {
+        initQuiz();
+      }
+    }
+
+    function getDeckLabel(deckId) {
+      return (DECKS.find((d) => d.id === deckId) || {}).name || deckId;
+    }
+
+    function renderTabs() {
+      const container = document.getElementById('deckTabs');
+      container.innerHTML = '';
+      DECKS.forEach((deck) => {
+        const count =
+          deck.id === 'all'
+            ? state.cards.length
+            : state.cards.filter((c) => c.deck === deck.id).length;
+        const active = state.activeDeck === deck.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.role = 'tab';
+        btn.ariaSelected = String(active);
+        btn.className =
+          `px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer border ` +
+          (active
+            ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
+            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50');
+        btn.textContent = `${deck.name} (${count})`;
+        btn.addEventListener('click', () => {
+          state.activeDeck = deck.id;
+          if (deck.id !== 'all') {
+            document.getElementById('newTermDeck').value = deck.id;
+          }
+          rebuildOrder(false);
+          render();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderStats() {
+      const deckCards =
+        state.activeDeck === 'all'
+          ? state.cards
+          : state.cards.filter((c) => c.deck === state.activeDeck);
+      const total = deckCards.length;
+      const known = deckCards.filter((c) => state.mastery[c.id] === 'known').length;
+      const review = deckCards.filter((c) => state.mastery[c.id] === 'review').length;
+      const pct = total ? Math.round((known / total) * 100) : 0;
+
+      document.getElementById('knownCount').textContent = known;
+      document.getElementById('reviewCount').textContent = review;
+      document.getElementById('deckTotalCount').textContent = total;
+      document.getElementById('progressPercent').textContent = `${pct}% освоено`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('filterReviewState').textContent = state.onlyReview ? 'вкл' : 'выкл';
+      document.getElementById('showLearnedState').textContent = state.showLearnedInDeck ? 'вкл' : 'выкл';
+      document.getElementById('trModeLabel').textContent = state.showTr ? 'EN → RU + TR' : 'Только EN → RU';
+      document.getElementById('quizTypeLabel').textContent = state.quizType === 'ru_tr' ? 'EN → RU / TR' : 'EN → Definition';
+      document.getElementById('customCount').textContent = state.customCards.length;
+    }
+
+    function renderModeUI() {
+      const cardsBtn = document.getElementById('modeCardsBtn');
+      const quizBtn = document.getElementById('modeQuizBtn');
+      const cardsView = document.getElementById('cardsView');
+      const quizView = document.getElementById('quizView');
+      const quizTypeBtn = document.getElementById('quizTypeBtn');
+      const empty = document.getElementById('emptyState');
+      const allLearned = document.getElementById('allLearnedState');
+
+      const showCelebration =
+        state.mode === 'cards' &&
+        !state.showLearnedInDeck &&
+        !state.onlyReview &&
+        !state.search.trim() &&
+        state.order.length === 0 &&
+        isDeckCompletelyLearned();
+
+      if (state.mode === 'cards') {
+        cardsBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer bg-white text-teal-700 shadow-sm';
+        quizBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer text-slate-600 hover:text-slate-900';
+        quizTypeBtn.classList.add('hidden');
+        cardsView.classList.toggle('hidden', state.order.length === 0);
+        quizView.classList.add('hidden');
+      } else {
+        quizBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer bg-white text-teal-700 shadow-sm';
+        cardsBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold transition cursor-pointer text-slate-600 hover:text-slate-900';
+        quizTypeBtn.classList.remove('hidden');
+        cardsView.classList.add('hidden');
+        quizView.classList.toggle('hidden', state.order.length === 0);
+      }
+
+      allLearned.classList.toggle('hidden', !showCelebration);
+      empty.classList.toggle('hidden', state.order.length > 0 || showCelebration);
+    }
+
+    function renderCard() {
+      const cardEl = document.getElementById('flashcard');
+      const mapById = new Map(state.cards.map((c) => [c.id, c]));
+      const orderedCards = state.order.map((id) => mapById.get(id)).filter(Boolean);
+      if (!orderedCards.length) return;
+
+      if (state.index >= orderedCards.length) state.index = 0;
+      if (state.index < 0) state.index = orderedCards.length - 1;
+
+      const card = orderedCards[state.index];
+      const deckName = getDeckLabel(card.deck);
+      const status = state.mastery[card.id];
+
+      cardEl.classList.toggle('rotate-y-180', state.flipped);
+
+      document.getElementById('frontDeckBadge').textContent = deckName;
+      document.getElementById('backDeckBadge').textContent = deckName;
+      document.getElementById('backTermSmall').textContent = card.term;
+
+      const statusBadge = document.getElementById('frontStatusBadge');
+      if (status === 'known') {
+        statusBadge.textContent = 'Знаю ✓';
+        statusBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } else if (status === 'review') {
+        statusBadge.textContent = 'На повтор';
+        statusBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+      } else {
+        statusBadge.textContent = 'Новая';
+        statusBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-500';
+      }
+
+      document.getElementById('frontTerm').textContent = card.term;
+      document.getElementById('frontHint').textContent = card.hint ? `Подсказка: ${card.hint}` : '';
+      document.getElementById('cardCounter').textContent = `${state.index + 1} / ${orderedCards.length}`;
+
+      document.getElementById('backRu').textContent = card.ru;
+      document.getElementById('backTr').textContent = card.tr;
+      document.getElementById('backTrBlock').classList.toggle('hidden', !state.showTr);
+      document.getElementById('backDef').textContent = card.def;
+
+      const exBlock = document.getElementById('exampleBlock');
+      if (card.example) {
+        exBlock.classList.remove('hidden');
+        document.getElementById('backExample').textContent = `“${card.example}”`;
+      } else {
+        exBlock.classList.add('hidden');
+      }
+    }
+
+    // QUIZ LOGIC
+    function initQuiz() {
+      const pool = shuffleArray(state.order);
+      state.quiz = {
+        pool,
+        index: 0,
+        score: 0,
+        streak: 0,
+        answered: 0,
+        locked: false,
+        options: [],
+        correctId: null
+      };
+      document.getElementById('quizSummary').classList.add('hidden');
+      document.getElementById('quizCard').classList.remove('hidden');
+      prepareQuizQuestion();
+    }
+
+    function formatOptionText(card) {
+      if (state.quizType === 'def') {
+        return card.def;
+      }
+      if (state.showTr && card.tr && card.tr !== '—') {
+        return `${card.ru} — ${card.tr}`;
+      }
+      return card.ru;
+    }
+
+    function prepareQuizQuestion() {
+      const q = state.quiz;
+      if (!q.pool.length) return;
+
+      if (q.index >= q.pool.length) {
+        document.getElementById('quizCard').classList.add('hidden');
+        document.getElementById('quizSummary').classList.remove('hidden');
+        const pct = q.pool.length ? Math.round((q.score / q.pool.length) * 100) : 0;
+        document.getElementById('quizSummaryText').textContent =
+          `Правильных ответов: ${q.score} из ${q.pool.length} (${pct}%).`;
+        return;
+      }
+
+      const mapById = new Map(state.cards.map((c) => [c.id, c]));
+      const correctCard = mapById.get(q.pool[q.index]);
+      if (!correctCard) return;
+
+      const distractorsPool = state.cards.filter((c) => c.id !== correctCard.id);
+      const distractors = shuffleArray(distractorsPool).slice(0, 3);
+      q.options = shuffleArray([correctCard, ...distractors]);
+      q.correctId = correctCard.id;
+      q.locked = false;
+
+      renderQuizQuestion(correctCard);
+    }
+
+    function renderQuizQuestion(correctCard) {
+      const q = state.quiz;
+      document.getElementById('quizDeckBadge').textContent = getDeckLabel(correctCard.deck);
+      document.getElementById('quizStreak').textContent = q.streak;
+      document.getElementById('quizScore').textContent = q.score;
+      document.getElementById('quizAnswered').textContent = q.answered;
+      document.getElementById('quizProgress').textContent = `${q.index + 1} / ${q.pool.length}`;
+
+      document.getElementById('quizPrompt').textContent = correctCard.term;
+      document.getElementById('quizHint').textContent = correctCard.hint ? `Подсказка: ${correctCard.hint}` : '';
+
+      const feedback = document.getElementById('quizFeedback');
+      feedback.classList.add('hidden');
+      document.getElementById('quizNextBtn').disabled = true;
+
+      const optionsContainer = document.getElementById('quizOptions');
+      optionsContainer.innerHTML = '';
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.cardId = opt.id;
+        btn.className =
+          'w-full text-left p-4 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-teal-50/60 hover:border-teal-300 transition cursor-pointer flex items-start gap-3 text-sm font-medium text-slate-800';
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+          <span class="leading-snug">${formatOptionText(opt)}</span>
+        `;
+        btn.addEventListener('click', () => handleQuizAnswer(opt.id));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleQuizAnswer(selectedId) {
+      const q = state.quiz;
+      if (q.locked) return;
+      q.locked = true;
+      q.answered += 1;
+
+      const isCorrect = selectedId === q.correctId;
+      if (isCorrect) {
+        q.score += 1;
+        q.streak += 1;
+        state.mastery[q.correctId] = 'known';
+      } else {
+        q.streak = 0;
+        state.mastery[q.correctId] = 'review';
+      }
+      saveProgress();
+      renderStats();
+
+      const buttons = document.querySelectorAll('#quizOptions button');
+      buttons.forEach((btn) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-teal-50/60', 'hover:border-teal-300', 'cursor-pointer');
+        const id = btn.dataset.cardId;
+        if (id === q.correctId) {
+          btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold flex items-start gap-3 text-sm';
+        } else if (id === selectedId && !isCorrect) {
+          btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-semibold flex items-start gap-3 text-sm';
+        } else {
+          btn.className = 'w-full text-left p-4 rounded-2xl border border-slate-200 bg-slate-50 text-slate-400 flex items-start gap-3 text-sm opacity-70';
+        }
+      });
+
+      const correctCard = state.cards.find((c) => c.id === q.correctId);
+      const feedback = document.getElementById('quizFeedback');
+      feedback.classList.remove('hidden');
+      if (isCorrect) {
+        feedback.className = 'mt-5 rounded-2xl p-4 border border-emerald-200 bg-emerald-50 text-emerald-900 text-sm';
+        feedback.innerHTML = `<strong>Верно!</strong> Отмечено как «Знаю ✓».`;
+      } else {
+        feedback.className = 'mt-5 rounded-2xl p-4 border border-rose-200 bg-rose-50 text-rose-900 text-sm';
+        feedback.innerHTML = `<strong>Неверно.</strong> Отмечено «На повтор». Правильный ответ: <strong>${formatOptionText(correctCard)}</strong>`;
+      }
+
+      document.getElementById('quizStreak').textContent = q.streak;
+      document.getElementById('quizScore').textContent = q.score;
+      document.getElementById('quizAnswered').textContent = q.answered;
+      document.getElementById('quizNextBtn').disabled = false;
+    }
+
+    function nextQuizQuestion() {
+      if (!state.quiz.locked) return;
+      state.quiz.index += 1;
+      prepareQuizQuestion();
+    }
+
+    function render() {
+      renderTabs();
+      renderStats();
+      renderModeUI();
+      if (state.mode === 'cards' && state.order.length) {
+        renderCard();
+      }
+    }
+
+    function flipCard() {
+      if (!state.order.length) return;
+      state.flipped = !state.flipped;
+      renderCard();
+    }
+
+    function moveCard(delta) {
+      if (!state.order.length) return;
+      state.flipped = false;
+      state.index = (state.index + delta + state.order.length) % state.order.length;
+      renderCard();
+    }
+
+    function markMastery(status) {
+      if (!state.order.length) return;
+      const id = state.order[state.index];
+      state.mastery[id] = status;
+      saveProgress();
+      state.flipped = false;
+
+      if (status === 'known' && (!state.showLearnedInDeck || state.onlyReview)) {
+        state.order.splice(state.index, 1);
+        if (state.index >= state.order.length) {
+          state.index = 0;
+        }
+        showToast('Слово перенесено в «Выучено» ✓');
+      } else if (state.order.length > 1) {
+        state.index = (state.index + 1) % state.order.length;
+      }
+      render();
+    }
+
+    // Word List Modal (Known / Review)
+    const listModal = document.getElementById('listModal');
+    const listModalBody = document.getElementById('listModalBody');
+
+    function openListModal(type) {
+      state.activeListModal = type;
+      const deckCards =
+        state.activeDeck === 'all'
+          ? state.cards
+          : state.cards.filter((c) => c.deck === state.activeDeck);
+      const items = deckCards.filter((c) => state.mastery[c.id] === type);
+      const deckLabel = getDeckLabel(state.activeDeck);
+
+      document.getElementById('listModalTitle').textContent =
+        type === 'known' ? `Выученные слова (${items.length})` : `Слова на повтор (${items.length})`;
+      document.getElementById('listModalSubtitle').textContent = `Колода: ${deckLabel}`;
+
+      const studyOnlyBtn = document.getElementById('studyOnlyReviewBtn');
+      studyOnlyBtn.classList.toggle('hidden', !(type === 'review' && items.length > 0));
+
+      listModalBody.innerHTML = '';
+      if (!items.length) {
+        listModalBody.innerHTML = `
+          <div class="text-center py-8 text-slate-500 text-sm">
+            ${type === 'known' ? 'В этой колоде пока нет выученных слов.' : 'Нет слов на повтор — отличная работа!'}
+          </div>
+        `;
+      } else {
+        items.forEach((card) => {
+          const row = document.createElement('div');
+          row.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70';
+          row.innerHTML = `
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-extrabold text-slate-900 text-sm sm:text-base">${card.term}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-500">${getDeckLabel(card.deck)}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-700 font-medium mt-0.5">${card.ru}${card.tr && card.tr !== '—' ? ` • <span class="text-amber-700">${card.tr}</span>` : ''}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button type="button" data-action="show" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-100 cursor-pointer">
+                Показать в карточках
+              </button>
+              <button type="button" data-action="toggle" class="px-2.5 py-1.5 rounded-xl ${type === 'known' ? 'bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100' : 'bg-emerald-600 text-white hover:bg-emerald-700'} text-xs font-bold cursor-pointer">
+                ${type === 'known' ? 'Вернуть на повтор' : 'Знаю ✓'}
+              </button>
+            </div>
+          `;
+          row.querySelector('[data-action="toggle"]').addEventListener('click', () => {
+            state.mastery[card.id] = type === 'known' ? 'review' : 'known';
+            saveProgress();
+            rebuildOrder(false);
+            render();
+            openListModal(type);
+          });
+          row.querySelector('[data-action="show"]').addEventListener('click', () => {
+            closeListModal();
+            state.mode = 'cards';
+            state.onlyReview = type === 'review';
+            state.showLearnedInDeck = type === 'known';
+            state.search = '';
+            document.getElementById('searchInput').value = '';
+            rebuildOrder(false);
+            const idx = state.order.indexOf(card.id);
+            if (idx !== -1) state.index = idx;
+            render();
+          });
+          listModalBody.appendChild(row);
+        });
+      }
+
+      listModal.classList.remove('hidden');
+      listModal.classList.add('flex');
+    }
+
+    function closeListModal() {
+      state.activeListModal = null;
+      listModal.classList.add('hidden');
+      listModal.classList.remove('flex');
+    }
+
+    function resetActiveDeck() {
+      const deckCards =
+        state.activeDeck === 'all'
+          ? state.cards
+          : state.cards.filter((c) => c.deck === state.activeDeck);
+      deckCards.forEach((c) => {
+        delete state.mastery[c.id];
+      });
+      saveProgress();
+      state.onlyReview = false;
+      rebuildOrder(false);
+      render();
+      showToast('Прогресс этой колоды сброшен');
+    }
+
+    // Event wiring
+    document.getElementById('openKnownListBtn').addEventListener('click', () => openListModal('known'));
+    document.getElementById('openReviewListBtn').addEventListener('click', () => openListModal('review'));
+    document.getElementById('closeListModalBtn').addEventListener('click', closeListModal);
+    document.getElementById('closeListModalFooterBtn').addEventListener('click', closeListModal);
+    listModal.addEventListener('click', (e) => {
+      if (e.target === listModal) closeListModal();
+    });
+
+    document.getElementById('studyOnlyReviewBtn').addEventListener('click', () => {
+      closeListModal();
+      state.mode = 'cards';
+      state.onlyReview = true;
+      rebuildOrder(false);
+      render();
+      showToast('Режим: только слова «На повтор»');
+    });
+
+    document.getElementById('celebrationViewKnownBtn').addEventListener('click', () => openListModal('known'));
+    document.getElementById('celebrationResetDeckBtn').addEventListener('click', resetActiveDeck);
+
+    document.getElementById('toggleShowLearnedBtn').addEventListener('click', () => {
+      state.showLearnedInDeck = !state.showLearnedInDeck;
+      rebuildOrder(false);
+      render();
+    });
+
+    // Right sidebar: Add Word Form
+    document.getElementById('addWordForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const term = document.getElementById('newTermEn').value.trim();
+      const ru = document.getElementById('newTermRu').value.trim();
+      const tr = document.getElementById('newTermTr').value.trim() || '—';
+      const deck = document.getElementById('newTermDeck').value;
+      const def = document.getElementById('newTermDef').value.trim() || ru;
+      if (!term || !ru) return;
+
+      const newCard = {
+        id: `custom_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+        deck,
+        term,
+        hint: 'Добавлено вручную',
+        ru,
+        tr,
+        def,
+        example: ''
+      };
+      state.customCards.push(newCard);
+      syncCards();
+      saveProgress();
+      rebuildOrder(false);
+      render();
+
+      e.target.reset();
+      document.getElementById('newTermDeck').value = state.activeDeck === 'all' ? deck : state.activeDeck;
+      showToast(`Слово «${term}» добавлено в ${getDeckLabel(deck)}`);
+    });
+
+    document.getElementById('modeCardsBtn').addEventListener('click', () => {
+      state.mode = 'cards';
+      rebuildOrder(false);
+      render();
+    });
+
+    document.getElementById('modeQuizBtn').addEventListener('click', () => {
+      state.mode = 'quiz';
+      rebuildOrder(false);
+      render();
+    });
+
+    document.getElementById('trToggleBtn').addEventListener('click', () => {
+      state.showTr = !state.showTr;
+      renderStats();
+      if (state.mode === 'cards' && state.order.length) {
+        renderCard();
+      } else if (state.mode === 'quiz' && state.order.length) {
+        const correctCard = state.cards.find((c) => c.id === state.quiz.correctId);
+        if (correctCard && !state.quiz.locked) {
+          renderQuizQuestion(correctCard);
+        }
+      }
+    });
+
+    document.getElementById('quizTypeBtn').addEventListener('click', () => {
+      state.quizType = state.quizType === 'ru_tr' ? 'def' : 'ru_tr';
+      renderStats();
+      if (state.mode === 'quiz') {
+        initQuiz();
+      }
+    });
+
+    document.getElementById('flashcard').addEventListener('click', flipCard);
+    document.getElementById('flipBtn').addEventListener('click', flipCard);
+    document.getElementById('prevBtn').addEventListener('click', () => moveCard(-1));
+    document.getElementById('nextBtn').addEventListener('click', () => moveCard(1));
+    document.getElementById('knowBtn').addEventListener('click', () => markMastery('known'));
+    document.getElementById('needsReviewBtn').addEventListener('click', () => markMastery('review'));
+
+    document.getElementById('quizNextBtn').addEventListener('click', nextQuizQuestion);
+    document.getElementById('quizRestartBtn').addEventListener('click', initQuiz);
+    document.getElementById('quizToCardsBtn').addEventListener('click', () => {
+      state.mode = 'cards';
+      rebuildOrder(false);
+      render();
+    });
+
+    document.getElementById('shuffleBtn').addEventListener('click', () => {
+      rebuildOrder(true);
+      render();
+    });
+
+    document.getElementById('filterReviewBtn').addEventListener('click', () => {
+      state.onlyReview = !state.onlyReview;
+      rebuildOrder(false);
+      render();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      rebuildOrder(false);
+      render();
+    });
+
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      state.search = '';
+      state.onlyReview = false;
+      document.getElementById('searchInput').value = '';
+      rebuildOrder(false);
+      render();
+    });
+
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      state.mastery = {};
+      saveProgress();
+      rebuildOrder(false);
+      render();
+      showToast('Весь прогресс сброшен');
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      const ioOpen = !document.getElementById('ioModal').classList.contains('hidden');
+      const listOpen = !document.getElementById('listModal').classList.contains('hidden');
+      if (ioOpen || listOpen) {
+        if (e.key === 'Escape') {
+          if (ioOpen) closeModal();
+          if (listOpen) closeListModal();
+        }
+        return;
+      }
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+      if (state.mode === 'cards') {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          flipCard();
+        } else if (e.key === 'ArrowRight') {
+          moveCard(1);
+        } else if (e.key === 'ArrowLeft') {
+          moveCard(-1);
+        }
+      } else if (state.mode === 'quiz') {
+        if (['1', '2', '3', '4'].includes(e.key) && !state.quiz.locked) {
+          const idx = Number(e.key) - 1;
+          const opt = state.quiz.options[idx];
+          if (opt) handleQuizAnswer(opt.id);
+        } else if (e.code === 'Space' && state.quiz.locked) {
+          e.preventDefault();
+          nextQuizQuestion();
+        }
+      }
+    });
+
+    // Quizlet TSV Import / Export Modal
+    const modal = document.getElementById('ioModal');
+    const ioTextarea = document.getElementById('ioTextarea');
+    const ioFeedback = document.getElementById('ioFeedback');
+
+    function openModal() {
+      const deckCards =
+        state.activeDeck === 'all'
+          ? state.cards
+          : state.cards.filter((c) => c.deck === state.activeDeck);
+      ioTextarea.value = deckCards
+        .map((c) => `${c.term}\t${c.ru} | ${c.tr} | ${c.def}`)
+        .join('\n');
+      ioFeedback.textContent = '';
+      document.getElementById('customCount').textContent = state.customCards.length;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('openModalBtn').addEventListener('click', openModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.getElementById('copyExportBtn').addEventListener('click', async () => {
+      const text = ioTextarea.value;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          ioTextarea.select();
+          document.execCommand('copy');
+        }
+        ioFeedback.textContent = 'Скопировано в буфер обмена (TSV).';
+      } catch (err) {
+        ioTextarea.select();
+        document.execCommand('copy');
+        ioFeedback.textContent = 'Скопировано в буфер обмена (fallback).';
+      }
+    });
+
+    document.getElementById('importTsvBtn').addEventListener('click', () => {
+      const lines = ioTextarea.value
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+      const targetDeck = state.activeDeck === 'all' ? 'cambra' : state.activeDeck;
+      let added = 0;
+
+      lines.forEach((line, idx) => {
+        const parts = line.split('\t');
+        if (parts.length < 2) return;
+        const term = parts[0].trim();
+        const backParts = parts[1].split('|').map((s) => s.trim());
+        const ru = backParts[0] || parts[1].trim();
+        const tr = backParts[1] || '—';
+        const def = backParts[2] || ru;
+        if (!term) return;
+        state.customCards.push({
+          id: `imp_${Date.now()}_${idx}`,
+          deck: targetDeck,
+          term,
+          hint: 'Импортировано',
+          ru,
+          tr,
+          def,
+          example: ''
+        });
+        added++;
+      });
+
+      if (added > 0) {
+        syncCards();
+        saveProgress();
+        rebuildOrder(false);
+        render();
+        ioFeedback.textContent = `Добавлено и сохранено карточек: ${added} (колода: ${getDeckLabel(targetDeck)}).`;
+      } else {
+        ioFeedback.textContent = 'Не найдено строк с разделителем TAB.';
+      }
+    });
+
+    document.getElementById('clearCustomBtn').addEventListener('click', () => {
+      if (!state.customCards.length) {
+        ioFeedback.textContent = 'Нет пользовательских карточек для удаления.';
+        return;
+      }
+      state.customCards = [];
+      syncCards();
+      saveProgress();
+      rebuildOrder(false);
+      render();
+      ioFeedback.textContent = 'Все импортированные и добавленные карточки удалены.';
+    });
+
+    // Init
+    loadProgress();
+    rebuildOrder(false);
+    render();
+  </script>
+</body>
+</html>
